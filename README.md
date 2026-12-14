@@ -1,95 +1,183 @@
+<div align="center">
+
 # PatentMind: A Multi-Aspect Reasoning Graph for Patent Similarity Evaluation
 
-Official code implementation of **PatentMind**, published in *Findings of the Association for Computational Linguistics: ACL 2026* (pages 14947–14964).
+[![ACL 2026 Findings](https://img.shields.io/badge/ACL%202026-Findings-4B55D6?style=for-the-badge)](https://github.com/Yongmin-Yoo/PatentMind)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+[![Framework](https://img.shields.io/badge/MARG-Training--Free-2EA44F?style=for-the-badge)](#architecture)
+[![Tests](https://img.shields.io/badge/Tests-25%20Passing-6F42C1?style=for-the-badge)](tests/)
+[![License](https://img.shields.io/badge/License-MIT-555555?style=for-the-badge)](LICENSE)
 
-**Authors:** Yongmin Yoo, Qiongkai Xu, Longbing Cao
-**Affiliation:** Frontier AI Research Centre, School of Computing, Macquarie University
+<br>
 
-## Overview
+**PatentMind** is a training-free patent similarity evaluation framework built on a **Multi-Aspect Reasoning Graph (MARG)**. Rather than compressing patent documents into opaque dense vectors, it decomposes patents into **technical features**, **application domains**, and **claim scopes**, scores each aspect independently, and synthesizes them through a context-aware dynamic weighting DAG that emulates expert patent examination (USPTO MPEP §2141).
 
-PatentMind evaluates patent similarity through a training-free **Multi-Aspect Reasoning Graph (MARG)** over Large Language Models. Rather than compressing patent documents into opaque dense vectors, PatentMind emulates expert patent examination (USPTO MPEP §2141) in four stages:
+**Yongmin Yoo**, **Qiongkai Xu**, **Longbing Cao**
+<br>
+<sub>Frontier AI Research Centre, School of Computing, Macquarie University</sub>
 
-1. **Multi-Dimensional Feature Extraction (Section 3.1, Appendix B):** Extracts structured summaries for Technical Features $T(P)$, Application Domains $D(P)$, and Claim Scope $C(P)$ from each patent's title, abstract, and claims.
-2. **Dimension-wise Similarity Computation (Section 3.2, Appendix C):** Independently evaluates aspect similarity scores $S_T, S_D, S_C \in [0, 1]$ with textual justifications.
-3. **Context-Aware Dynamic Weighting DAG (Section 3.3, Figure 3, Appendix D):** Executes five interdependent reasoning nodes over $C_{\text{pair}} = \{t, a, c, \text{IPC}\}_{A,B}$ and $(S_T, S_D, S_C)$:
-   - Domain Relationship Analysis ($f_{\text{rel}} \to R_{\text{domain}}$)
-   - Information Distribution Analysis ($f_{\text{dist}} \to D_{\text{info}}$)
-   - Dimension Relevance Assessment ($f_{\text{assess}} \to A_{\text{rel}}$)
-   - Cross-Validation Reasoning ($f_{\text{valid}} \to V_{\text{cross}} \in [0, 1]$)
-   - Weight Derivation and Justification ($f_{\text{integrate}} \to w_T, w_D, w_C, J$ with $w_T + w_D + w_C = 1$)
-4. **Final Similarity Calculation (Section 3.4, Eq. 3, Appendix E):** Computes the interpretable overall score:
+<br>
 
-$$S_{\text{overall}} = w_T \times S_T + w_D \times S_D + w_C \times S_C$$
+[**Why PatentMind?**](#why-patentmind)
+&nbsp;&nbsp;•&nbsp;&nbsp;
+[**Architecture**](#architecture)
+&nbsp;&nbsp;•&nbsp;&nbsp;
+[**Quick Start**](#quick-start)
+&nbsp;&nbsp;•&nbsp;&nbsp;
+[**Main Results**](#main-results)
+&nbsp;&nbsp;•&nbsp;&nbsp;
+[**Reproducing Experiments**](#reproducing-experiments)
+&nbsp;&nbsp;•&nbsp;&nbsp;
+[**Dataset Schema**](data/SCHEMA.md)
+&nbsp;&nbsp;•&nbsp;&nbsp;
+[**Citation**](#citation)
 
-## Repository Status (Dataset and Model Weights)
+</div>
 
-- **Model Weights:** PatentMind is completely **training-free** and requires no custom model weights. It supports OpenAI (`gpt-4o-mini` by default), Anthropic (`claude-3-5-sonnet-*`), and any OpenAI-compatible inference server (Groq, Together, vLLM, OpenRouter). Optional embedding baselines load public HuggingFace checkpoints by name when invoked.
-- **Dataset (`PatentSimBench`):** The 500-pair expert-annotated PatentSimBench file is not bundled in this repository yet and will be released separately when available. In the meantime, [data/SCHEMA.md](data/SCHEMA.md) defines the exact JSONL/CSV input format, and [data/sample_pairs.jsonl](data/sample_pairs.jsonl) provides three clearly labeled synthetic illustrative pairs (`synthetic_demo: true`) for verifying installation and inspecting MARG traces.
+---
 
-## Installation
+## Why PatentMind?
+
+Patent similarity assessment spans technical mechanisms, industrial contexts, and legal claim boundaries. Single-vector embeddings obscure these distinctions, while direct single-pass LLM prompting struggles to balance competing dimensions across technical domains. PatentMind models expert deliberation explicitly as a modular, inspectable reasoning graph.
+
+<table>
+<tr>
+<td width="25%" align="center">
+<strong>Multi-aspect MARG</strong><br>
+<sub>Explicit decomposition into Technical, Domain, and Claim Scope</sub>
+</td>
+<td width="25%" align="center">
+<strong>Dynamic weighting DAG</strong><br>
+<sub>Five-stage context-aware reasoning over IPC codes and aspect scores</sub>
+</td>
+<td width="25%" align="center">
+<strong>Training-free design</strong><br>
+<sub>Model-agnostic across GPT-4o-mini, Claude, Llama, DeepSeek, and Qwen</sub>
+</td>
+<td width="25%" align="center">
+<strong>Interpretable traces</strong><br>
+<sub>Lossless JSONL logs of aspect rationales, weights, and justifications</sub>
+</td>
+</tr>
+</table>
+
+> [!IMPORTANT]
+> **Dataset and Model Weights Availability:**
+> - **Model weights:** PatentMind is completely **training-free** and requires no custom model weights. It runs via OpenAI (`gpt-4o-mini` default), Anthropic, or any OpenAI-compatible server (Groq, vLLM, Together, OpenRouter). Optional embedding baselines load public Hugging Face checkpoints by identifier when invoked.
+> - **PatentSimBench dataset:** The 500-pair expert-annotated benchmark file is not bundled in this repository yet and will be added separately when available. See [`data/SCHEMA.md`](data/SCHEMA.md) for the exact input specification and [`data/sample_pairs.jsonl`](data/sample_pairs.jsonl) for three clearly labeled synthetic illustrative pairs (`synthetic_demo: true`) for verifying installation and inspecting MARG outputs.
+
+---
+
+## Architecture
+
+PatentMind formalizes patent similarity evaluation as a directed acyclic graph $G = (V, E)$ over four stages (Sections 3.1 to 3.4, Figures 2 and 3, Appendices B to E):
+
+```mermaid
+flowchart LR
+    Pair["Patent Pair C_pair (Title, Abstract, Claims, IPC)"]
+
+    subgraph S1["1. Feature Extraction (Appendix B)"]
+        T["Technical Features: T(P_A), T(P_B)"]
+        D["Application Domains: D(P_A), D(P_B)"]
+        C["Claim Scope: C(P_A), C(P_B)"]
+    end
+
+    subgraph S2["2. Aspect Similarity (Appendix C)"]
+        ST["S_T in [0, 1]"]
+        SD["S_D in [0, 1]"]
+        SC["S_C in [0, 1]"]
+    end
+
+    subgraph S3["3. Dynamic Weighting DAG (Appendix D)"]
+        Rdom["f_rel -> R_domain (IPC Relationship)"]
+        Dinf["f_dist -> D_info (Score Pattern)"]
+        Arel["f_assess -> A_rel (Dimension Relevance)"]
+        Vcr["f_valid -> V_cross (Cross-Validation)"]
+        Fint["f_integrate -> w_T, w_D, w_C, J"]
+    end
+
+    Final["4. Final Score (Eq. 3): S_overall = w_T*S_T + w_D*S_D + w_C*S_C"]
+
+    Pair --> T & D & C
+    T --> ST
+    D --> SD
+    C --> SC
+
+    Pair --> Rdom
+    Rdom --> Arel
+    Pair --> Arel
+    ST & SD & SC --> Dinf
+    Arel & Dinf --> Vcr
+    Rdom & Dinf & Arel & Vcr --> Fint
+
+    ST & SD & SC --> Final
+    Fint --> Final
+```
+
+### Core stages at a glance
+
+| Stage | Module | Paper Reference | Output |
+|:--|:--|:--|:--|
+| **1. Multi-Dimensional Extraction** | [`PatentMindMARG.extract_features`](src/patentmind/marg.py) | Section 3.1, Appendix B | $T(P), D(P), C(P)$ |
+| **2. Dimension-wise Similarity** | [`PatentMindMARG.compute_aspect_similarities`](src/patentmind/marg.py) | Section 3.2, Appendix C | $S_T, S_D, S_C \in [0, 1]$ with rationales |
+| **3. Dynamic Weighting DAG** | [`PatentMindMARG.run_dynamic_weighting`](src/patentmind/marg.py) | Section 3.3, Appendix D | $R_{\text{domain}}, D_{\text{info}}, A_{\text{rel}}, V_{\text{cross}}, (w_T, w_D, w_C, J)$ |
+| **4. Weighted Integration** | [`compute_ablation_score`](src/patentmind/marg.py) | Section 3.4 (Eq. 3), Appendix E | $S_{\text{overall}} = w_T S_T + w_D S_D + w_C S_C$ |
+
+---
+
+## Quick start
+
+### Installation
 
 Python 3.10+ is required.
 
-```bash
+~~~bash
 git clone https://github.com/Yongmin-Yoo/PatentMind.git
 cd PatentMind
 pip install -e .
-```
+~~~
 
 Optional extras:
 
-```bash
-# For Anthropic Claude backbones
+~~~bash
+# Anthropic Claude backbones
 pip install -e ".[anthropic]"
 
-# For embedding baselines (Word2Vec, BERT, BERT-for-Patent, SciBERT, Patent-GPT-J)
+# Embedding baselines (Word2Vec, BERT, BERT-for-Patent, SciBERT, Patent-GPT-J)
 pip install -e ".[baselines]"
 
-# For running the unit test suite
+# Unit and integration test suite
 pip install -e ".[dev]"
-```
+~~~
 
-Set your API key in `.env` or your shell environment (see `.env.example`):
+Configure your API key in `.env` or your shell environment (see [`.env.example`](.env.example)):
 
-```bash
+~~~bash
 export OPENAI_API_KEY="sk-..."
-```
+~~~
 
-## Quickstart
+### 1. Offline smoke demo (no API key required)
 
-### 1. Offline Smoke Demo (No API Key Required)
+Run the full MARG DAG on [`data/sample_pairs.jsonl`](data/sample_pairs.jsonl) using the deterministic offline `mock` provider to inspect aspect scores, dynamic weights, and justifications:
 
-Run the full MARG DAG on `data/sample_pairs.jsonl` using the deterministic offline `mock` provider to inspect output formatting and reasoning traces:
-
-```bash
+~~~bash
 patentmind demo --provider mock
-```
+~~~
 
-### 2. Evaluate Patent Pairs with GPT-4o-mini (Paper Default)
+### 2. Evaluate patent pairs with GPT-4o-mini (paper default)
 
-Matches Section 5 hyperparameters (`gpt-4o-mini`, `temperature=0.2`, `top_p=1.0`):
+Uses Section 5 hyperparameters (`gpt-4o-mini`, `temperature=0.2`, `top_p=1.0`) from [`configs/default.yaml`](configs/default.yaml):
 
-```bash
+~~~bash
 patentmind evaluate \
   --config configs/default.yaml \
   --input data/sample_pairs.jsonl \
   --output outputs/marg_gpt4o_mini.jsonl
-```
+~~~
 
-Or run with any OpenAI-compatible server (e.g., Groq for Llama-3.3-70B, DeepSeek-R1-Distill-Llama-70B, Qwen-QwQ-32B):
+### 3. Python API
 
-```bash
-patentmind evaluate \
-  --provider openai_compatible \
-  --base-url https://api.groq.com/openai/v1 \
-  --model llama-3.3-70b-versatile \
-  --input path/to/your_pairs.jsonl \
-  --output outputs/marg_llama70b.jsonl
-```
-
-### 3. Python API Usage
-
-```python
+~~~python
 from patentmind import (
     LLMConfig,
     MARGConfig,
@@ -100,7 +188,7 @@ from patentmind import (
 )
 
 pair = PatentPair(
-    pair_id="example_01",
+    pair_id="pair_001",
     patent_a=PatentDocument(
         patent_id="US-A",
         title="Matrix Decomposition Accelerator for Mobile Neural Network Inference",
@@ -126,15 +214,153 @@ print(f"Aspect scores: S_T={result.similarity_technical.score:.3f}, "
       f"S_D={result.similarity_domain.score:.3f}, S_C={result.similarity_claim.score:.3f}")
 print(f"Weights: {result.weights_tuple()}")
 print(f"Justification: {result.dynamic_weighting.dynamic_weights.justification}")
-```
+~~~
 
-## Reproducing Paper Baselines, Ablations, and Error Analysis
+### Similarity rating scale (Appendix F.2)
 
-Every MARG run writes full lossless per-pair traces (`S_T`, `S_D`, `S_C`, `R_domain`, `D_info`, `A_rel`, `V_cross`, `w_T`, `w_D`, `w_C`, justifications, token counts, latency, and raw LLM outputs) to JSONL. This enables zero-API offline evaluation of ablations, regression baselines, and error breakdowns.
+| Likert Score | Normalized `[0, 1]` | Level | Description |
+|:--:|:--:|:--|:--|
+| `1` | `0.00` | Very Low | Fundamentally different inventions |
+| `2` | `0.25` | Low | Similar elements with substantial differences |
+| `3` | `0.50` | Medium | Partial overlap in key dimensions |
+| `4` | `0.75` | High | Substantial similarity in core technology |
+| `5` | `1.00` | Very High | Nearly identical inventions |
 
-### Prompting & Embedding Baselines (Tables 2 and 3, Appendix G)
+> [!NOTE]
+> [`io_utils.load_patent_pairs`](src/patentmind/io_utils.py) automatically converts raw 5-point `likert_score` annotations into `[0, 1]` via `(likert_score - 1.0) / 4.0` when `ground_truth` is not explicitly provided.
 
-```bash
+---
+
+## Main results
+
+All headline figures below are published results from **Findings of ACL 2026** evaluated on the 500-pair **PatentSimBench** benchmark (`temperature=0.2`, `top_p=1.0`; five random seeds yield Pearson standard deviation $\sigma < 0.001$).
+
+<table>
+<tr>
+<td width="25%" align="center">
+<strong>Pearson Correlation</strong><br>
+<code>r = 0.938</code><br>
+<sub>PatentMind (GPT-4o-mini)</sub>
+</td>
+<td width="25%" align="center">
+<strong>Spearman Correlation</strong><br>
+<code>ρ = 0.923</code><br>
+<sub>PatentMind (GPT-4o-mini)</sub>
+</td>
+<td width="25%" align="center">
+<strong>Prediction Error</strong><br>
+<code>MAE 0.092 / MSE 0.113</code><br>
+<sub>Lowest across all baselines</sub>
+</td>
+<td width="25%" align="center">
+<strong>Cost & Latency</strong><br>
+<code>~$0.003 / pair</code><br>
+<sub>20–30s vs. &gt;60 min expert</sub>
+</td>
+</tr>
+</table>
+
+### Comparison with embedding and patent-specific models (Table 2)
+
+| Model | Pearson ($r$) ↑ | Spearman ($\rho$) ↑ | MSE ↓ | MAE ↓ |
+|:--|--:|--:|--:|--:|
+| Word2Vec | 0.761 | 0.819 | 0.145 | 0.319 |
+| BERT | 0.835 | 0.819 | 0.228 | 0.381 |
+| BERT-for-Patent | 0.762 | 0.754 | 0.115 | 0.283 |
+| SciBERT | 0.766 | 0.798 | 0.194 | 0.381 |
+| Patent-GPT-J | 0.892 | 0.883 | 0.124 | 0.178 |
+| **PatentMind (Ours)** | **0.938** | **0.923** | **0.113** | **0.092** |
+
+### Comparison with prompting strategies on GPT-4o-mini (Table 3)
+
+| Prompting Strategy | Pearson ($r$) ↑ | Spearman ($\rho$) ↑ |
+|:--|--:|--:|
+| I/O Prompting | 0.702 | 0.672 |
+| Few-shot Prompting (3-shot) | 0.891 | 0.897 |
+| Chain-of-Thought (CoT) | 0.866 | 0.870 |
+| Self-Consistency w/ CoT | 0.887 | 0.881 |
+| Tree-of-Thought (ToT) | 0.745 | 0.654 |
+| Chain-of-Draft (CoD) | 0.834 | 0.835 |
+| **PatentMind (Ours)** | **0.938** | **0.923** |
+
+<details>
+<summary><strong>Cross-LLM Robustness, Regression Baselines, Efficiency, and Ablation Tables (Tables 4–7)</strong></summary>
+
+<br>
+
+#### Cross-LLM backbone comparison (Table 4)
+
+| Backbone LLM | Pearson ($r$) ↑ | Spearman ($\rho$) ↑ |
+|:--|--:|--:|
+| Claude-3.5-Sonnet | 0.931 | **0.928** |
+| Llama-3.3-70B-Versatile-128k | 0.922 | 0.911 |
+| Deepseek-r1-distill-llama-70b | 0.914 | 0.907 |
+| Qwen-QwQ-32B-Preview | 0.910 | 0.893 |
+| **GPT-4o-mini (Default)** | **0.938** | 0.923 |
+
+#### Dynamic weighting vs. supervised regression baselines (Table 5)
+
+| Weighting Method | Pearson ($r$) ↑ | Spearman ($\rho$) ↑ | RMSE ↓ | MAE ↓ |
+|:--|--:|--:|--:|--:|
+| Linear Regression | 0.920 | 0.897 | 0.122 | 0.095 |
+| Lasso Regression | 0.918 | 0.901 | 0.127 | 0.104 |
+| SVM | 0.919 | 0.895 | 0.125 | 0.102 |
+| Tree Boosting | 0.909 | 0.886 | 0.129 | 0.097 |
+| MLP Regressor (2-layer) | 0.921 | 0.896 | 0.121 | 0.095 |
+| Bayesian Ridge Regression | 0.920 | 0.897 | 0.122 | 0.096 |
+| **PatentMind (Dynamic)** | **0.938** | **0.923** | **0.113** | **0.092** |
+
+#### Efficiency and cost comparison (Table 6)
+
+| Method | Latency | Cost / Pair |
+|:--|--:|--:|
+| Embedding (SciBERT) | `< 0.1s` | `≈ $0.000` |
+| **PatentMind (Ours)** | `20-30s` | `≈ $0.003` |
+| Human Expert | `> 60 min` | `> $100.0` |
+
+#### Ablation studies (Table 7)
+
+| Model Variant | Pearson ($r$) ↑ | Spearman ($\rho$) ↑ | Avg. Drop (%) ↓ |
+|:--|--:|--:|--:|
+| **PatentMind Full** | **0.938** | **0.923** | -- |
+| Equal Weighting | 0.904 | 0.890 | 3.35 |
+| w/o Claim Scope Dimension | 0.912 | 0.906 | 2.15 |
+| w/o Technical Dimension | 0.901 | 0.898 | 3.10 |
+| w/o Application Dimension | 0.903 | 0.894 | 3.20 |
+| Claim Scope Dimension Only | 0.903 | 0.905 | 2.65 |
+| Technical Dimension Only | 0.908 | 0.912 | 2.05 |
+| Application Dimension Only | 0.865 | 0.848 | 7.40 |
+
+</details>
+
+---
+
+## Reproducing experiments
+
+Every MARG run writes lossless JSONL traces containing extracted summaries, dimension scores (`S_T`, `S_D`, `S_C`), DAG intermediates (`R_domain`, `D_info`, `A_rel`, `V_cross`), derived weights (`w_T`, `w_D`, `w_C`), textual justifications, token counts, latencies, and raw LLM responses. All ablations, regression baselines, and Section 7 error analyses run purely offline over saved JSONL traces with **zero extra API calls**.
+
+### Multi-backbone evaluation (Table 4)
+
+~~~bash
+# OpenAI-compatible inference (e.g., Groq for Llama-3.3-70B, DeepSeek-R1-Distill, Qwen-QwQ)
+patentmind evaluate \
+  --provider openai_compatible \
+  --base-url https://api.groq.com/openai/v1 \
+  --model llama-3.3-70b-versatile \
+  --input path/to/dataset.jsonl \
+  --output outputs/marg_llama70b.jsonl
+
+# Anthropic Claude
+patentmind evaluate \
+  --provider anthropic \
+  --model claude-3-5-sonnet-20241022 \
+  --input path/to/dataset.jsonl \
+  --output outputs/marg_claude.jsonl
+~~~
+
+### Prompting and embedding baselines (Tables 2 and 3)
+
+~~~bash
 # Prompting baselines: io | few_shot | cot | self_consistency | tot | cod
 patentmind baseline --strategy cot --provider openai --model gpt-4o-mini \
   --input path/to/dataset.jsonl --output outputs/cot.jsonl
@@ -142,69 +368,89 @@ patentmind baseline --strategy cot --provider openai --model gpt-4o-mini \
 # Embedding baselines: word2vec | bert | bert_for_patent | scibert | patent_gpt_j
 patentmind baseline --strategy scibert \
   --input path/to/dataset.jsonl --output outputs/scibert.jsonl
-```
+~~~
 
-### Ablation Study (Section 6.1, Table 7)
+### Offline ablations, regression weighting, and error analysis (Tables 5, 7, 9)
 
-Recomputes all 8 ablation variants (`full`, `equal_weight`, `wo_claim`, `wo_technical`, `wo_domain`, `claim_only`, `technical_only`, `domain_only`) directly from saved MARG JSONL logs without extra API calls:
-
-```bash
+~~~bash
+# Table 7: All 8 ablation variants (zero extra API calls)
 patentmind ablate --predictions outputs/marg_gpt4o_mini.jsonl --output outputs/ablations.json
-```
 
-### Regression Weighting Baselines (Section 5.4, Table 5)
-
-Runs K-fold cross-validation across Linear Regression, Lasso, SVM (RBF SVR), Tree Boosting, 2-layer MLP Regressor, and Bayesian Ridge over MARG aspect scores `(S_T, S_D, S_C)`:
-
-```bash
+# Table 5: 6 K-fold CV regression weighting baselines (zero extra API calls)
 patentmind regress --predictions outputs/marg_gpt4o_mini.jsonl --folds 5 --output outputs/regression.json
-```
 
-### Residual, IPC-Level, and Top-K Error Analysis (Section 7, Table 9)
-
-```bash
+# Section 7 & Table 9: Residual statistics, IPC-level breakdown, and Top-K high-error cases
 patentmind analyze --predictions outputs/marg_gpt4o_mini.jsonl --ipc-level subclass --top-k 50 \
   --output outputs/error_analysis.json
-```
+~~~
 
-Standalone scripts under `scripts/` (`run_patentmind.py`, `run_baselines.py`, `run_ablations.py`, `run_regression_baselines.py`, `analyze_errors.py`) expose the same functionality without installing the console entry point.
+Standalone scripts under [`scripts/`](scripts/) (`run_patentmind.py`, `run_baselines.py`, `run_ablations.py`, `run_regression_baselines.py`, `analyze_errors.py`) provide the same entry points without installing the console script.
 
-## Project Structure
+### Running the verification suite
 
-```text
-PatentMind/
-├── configs/default.yaml              # Paper default hyperparameters (Section 5)
-├── data/
-│   ├── SCHEMA.md                     # PatentSimBench & custom input specification
-│   └── sample_pairs.jsonl            # 3 synthetic illustrative demo pairs
-├── scripts/                          # Standalone CLI wrapper scripts
-├── src/patentmind/
-│   ├── schemas.py                    # Typed patent, trace, and result dataclasses
-│   ├── prompts.py                    # Verbatim prompts (Appendices B, C, D, E, G)
-│   ├── parsers.py                    # Structured-output parsers with normalization
-│   ├── llm_client.py                 # OpenAI, OpenAI-compatible, Anthropic, Mock clients
-│   ├── marg.py                       # Core MARG engine & DAG executor (Section 3)
-│   ├── io_utils.py                   # JSONL/CSV loading & Likert-to-[0,1] scaling
-│   ├── metrics.py                    # Pearson, Spearman, MSE/MAE, Fleiss' Kappa, Cronbach's Alpha, error analysis
-│   ├── cli.py                        # Unified CLI entry point
-│   └── baselines/
-│       ├── prompting.py              # I/O, 3-shot, CoT, Self-Consistency, ToT, CoD
-│       ├── embeddings.py             # Word2Vec, BERT, BERT-for-Patent, SciBERT, Patent-GPT-J
-│       └── regression.py             # 6 K-fold CV regression baselines (Table 5)
-└── tests/                            # Offline unit & integration test suite
-```
-
-## Running Tests
-
-```bash
+~~~bash
 pytest -v
-```
+~~~
+
+---
+
+## Repository structure
+
+~~~text
+PatentMind/
+├── configs/
+│   └── default.yaml                      Paper default hyperparameters (Section 5)
+├── data/
+│   ├── SCHEMA.md                         PatentSimBench and custom pair specification
+│   └── sample_pairs.jsonl                3 synthetic illustrative demo pairs
+├── scripts/
+│   ├── run_patentmind.py                 MARG evaluation entry point
+│   ├── run_baselines.py                  Prompting and embedding baselines
+│   ├── run_ablations.py                  Zero-API Table 7 ablation runner
+│   ├── run_regression_baselines.py       Zero-API Table 5 K-fold regression runner
+│   └── analyze_errors.py                 Section 7 residual, IPC, and Top-K analysis
+├── src/patentmind/
+│   ├── schemas.py                        Typed patent, DAG trace, and result dataclasses
+│   ├── prompts.py                        Verbatim prompts from Appendices B, C, D, E, G
+│   ├── parsers.py                        Structured-output parsers with normalization
+│   ├── llm_client.py                     OpenAI, OpenAI-compatible, Anthropic, Mock clients
+│   ├── marg.py                           Core MARG engine and parallel DAG executor
+│   ├── io_utils.py                       JSONL/CSV loaders and Likert-to-[0,1] scaling
+│   ├── metrics.py                        Pearson, Spearman, Fleiss' Kappa, Cronbach's Alpha, error analysis
+│   ├── cli.py                            Unified CLI entry point (`patentmind`)
+│   └── baselines/
+│       ├── prompting.py                  I/O, 3-shot, CoT, Self-Consistency, ToT, CoD
+│       ├── embeddings.py                 Word2Vec, BERT, BERT-for-Patent, SciBERT, Patent-GPT-J
+│       └── regression.py                 Linear, Lasso, SVR, GBDT, 2-layer MLP, Bayesian Ridge
+├── tests/                                25 offline unit and integration tests
+├── LICENSE                               MIT License
+├── pyproject.toml                        Package metadata and optional dependency groups
+└── requirements.txt                      Core runtime dependencies
+~~~
+
+Notable modules:
+
+- [`src/patentmind/marg.py`](src/patentmind/marg.py): parallelized Multi-Aspect Reasoning Graph engine and per-patent feature caching
+- [`src/patentmind/prompts.py`](src/patentmind/prompts.py): verbatim prompt templates matching Appendices B through E and G
+- [`src/patentmind/parsers.py`](src/patentmind/parsers.py): regex parsers with unit-interval clamping and simplex weight normalization
+- [`src/patentmind/metrics.py`](src/patentmind/metrics.py): correlation metrics, inter-annotator agreement, offline ablations, and IPC error breakdowns
+- [`data/SCHEMA.md`](data/SCHEMA.md): JSONL and CSV schema specification for plugging in PatentSimBench or custom USPTO patent pairs
+
+---
+
+## Limitations and scope
+
+- **Re-ranking focus:** PatentMind is designed as a high-precision re-ranking and decision-support module applied after lightweight first-stage retrieval (e.g., BM25 or bi-encoders), rather than brute-force corpus-wide search.
+- **Domain terminology gaps:** Specialized vocabularies in areas such as metallurgy (`C22B`) and biotechnology (`C12N`) can exhibit higher prediction errors when synonyms are underrepresented in the underlying LLM (Section 7.2).
+- **Jurisdictional scope:** Paper experiments focus on English-language USPTO patents. PatentMind should be used as a supplementary analytical tool rather than the sole basis for legal decisions.
+
+---
 
 ## Citation
 
-If you find this code or paper useful in your research, please cite:
+If you use this codebase or reference PatentMind in your work, please cite:
 
-```bibtex
+~~~bibtex
 @inproceedings{yoo-etal-2026-patentmind,
   title     = {{PatentMind}: A Multi-Aspect Reasoning Graph for Patent Similarity Evaluation},
   author    = {Yoo, Yongmin and Xu, Qiongkai and Cao, Longbing},
@@ -214,8 +460,24 @@ If you find this code or paper useful in your research, please cite:
   pages     = {14947--14964},
   publisher = {Association for Computational Linguistics}
 }
-```
+~~~
+
+---
 
 ## License
 
-This project is released under the MIT License. See [LICENSE](LICENSE) for details.
+This repository is released under the [MIT License](LICENSE).
+
+<div align="center">
+
+**PatentMind · Multi-Aspect Reasoning Graph for Patent Similarity Evaluation**
+
+[ACL 2026 Findings](#citation)
+&nbsp;•&nbsp;
+[Architecture](#architecture)
+&nbsp;•&nbsp;
+[Dataset Schema](data/SCHEMA.md)
+&nbsp;•&nbsp;
+[MIT License](LICENSE)
+
+</div>
