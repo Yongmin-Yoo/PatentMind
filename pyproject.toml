@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "patentmind"
+version = "0.1.0"
+description = "PatentMind: A Multi-Aspect Reasoning Graph (MARG) for Patent Similarity Evaluation (ACL 2026 Findings)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Yongmin Yoo", email = "yooyongmin91@gmail.com" },
+    { name = "Qiongkai Xu", email = "qiongkai.xu@mq.edu.au" },
+    { name = "Longbing Cao", email = "longbing.cao@mq.edu.au" },
+]
+keywords = [
+    "patent similarity",
+    "large language models",
+    "multi-aspect reasoning graph",
+    "legal nlp",
+    "intellectual property",
+]
+dependencies = [
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "scikit-learn>=1.3.0",
+    "pyyaml>=6.0",
+    "tqdm>=4.65.0",
+    "openai>=1.30.0",
+]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=0.34.0"]
+baselines = [
+    "torch>=2.1.0",
+    "transformers>=4.40.0",
+    "gensim>=4.3.0",
+]
+dev = ["pytest>=7.4.0"]
+all = [
+    "anthropic>=0.34.0",
+    "torch>=2.1.0",
+    "transformers>=4.40.0",
+    "gensim>=4.3.0",
+    "pytest>=7.4.0",
+]
+
+[project.scripts]
+patentmind = "patentmind.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

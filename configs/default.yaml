@@ -1,0 +1,28 @@
+# Default PatentMind configuration matching ACL 2026 Findings Section 5.
+llm:
+  provider: openai          # openai | openai_compatible | anthropic | mock
+  model: gpt-4o-mini
+  temperature: 0.2
+  top_p: 1.0
+  max_tokens: 1024
+  seed: 42
+  timeout: 60.0
+  max_retries: 3
+  # base_url: null          # Optional for OpenAI-compatible endpoints (Groq, vLLM, etc.)
+
+marg:
+  parallel_steps: true
+  max_workers: 4
+  use_llm_final_score: false  # False uses exact Eq. (3); True additionally invokes Appendix E prompt
+  cache_features: true        # Cache extracted T(P), D(P), C(P) by patent_id within a run
+  ablation: full              # full | equal_weight | wo_claim | wo_technical | wo_domain | claim_only | technical_only | domain_only
+
+pricing:
+  # Approximate GPT-4o-mini USD per 1M tokens (used for cost estimates in Section 5.5)
+  input_per_1m_usd: 0.15
+  output_per_1m_usd: 0.60
+
+evaluation:
+  likert_min: 1.0
+  likert_max: 5.0
+  top_k_errors: 50
