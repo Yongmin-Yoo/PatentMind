@@ -2,31 +2,40 @@
 
 # PatentMind: A Multi-Aspect Reasoning Graph for Patent Similarity Evaluation
 
-[![ACL 2026 Findings](https://img.shields.io/badge/ACL%202026-Findings-4B55D6?style=for-the-badge)](https://github.com/Yongmin-Yoo/PatentMind)
+[![ACL 2026 Findings](https://img.shields.io/badge/ACL%202026-Findings-4B55D6?style=for-the-badge)](https://aclanthology.org/2026.findings-acl.735/)
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF-E03E2D?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://aclanthology.org/2026.findings-acl.735.pdf)
+[![arXiv](https://img.shields.io/badge/arXiv-2505.19347-B31B1B?style=for-the-badge&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2505.19347)
+[![DOI](https://img.shields.io/badge/DOI-10.18653%2Fv1%2F2026.findings--acl.735-007EC6?style=for-the-badge)](https://doi.org/10.18653/v1/2026.findings-acl.735)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
-[![Framework](https://img.shields.io/badge/MARG-Training--Free-2EA44F?style=for-the-badge)](#architecture)
-[![Tests](https://img.shields.io/badge/Tests-25%20Passing-6F42C1?style=for-the-badge)](tests/)
 [![License](https://img.shields.io/badge/License-MIT-555555?style=for-the-badge)](LICENSE)
+
+<br>
+
+**Accepted to Findings of the Association for Computational Linguistics: ACL 2026**
+<br>
+<sub>San Diego, California, United States · July 2–7, 2026 · Pages 14947–14964</sub>
 
 <br>
 
 **PatentMind** is a training-free patent similarity evaluation framework built on a **Multi-Aspect Reasoning Graph (MARG)**. Rather than compressing patent documents into opaque dense vectors, it decomposes patents into **technical features**, **application domains**, and **claim scopes**, scores each aspect independently, and synthesizes them through a context-aware dynamic weighting DAG that emulates expert patent examination (USPTO MPEP §2141).
 
-**Yongmin Yoo**, **Qiongkai Xu**, **Longbing Cao**
+[**Yongmin Yoo**](https://yongmin-yoo.github.io/), **Qiongkai Xu**, **Longbing Cao**
 <br>
 <sub>Frontier AI Research Centre, School of Computing, Macquarie University</sub>
 
 <br>
 
-[**Why PatentMind?**](#why-patentmind)
+[**ACL Anthology**](https://aclanthology.org/2026.findings-acl.735/)
+&nbsp;&nbsp;•&nbsp;&nbsp;
+[**PDF**](https://aclanthology.org/2026.findings-acl.735.pdf)
+&nbsp;&nbsp;•&nbsp;&nbsp;
+[**arXiv**](https://arxiv.org/abs/2505.19347)
 &nbsp;&nbsp;•&nbsp;&nbsp;
 [**Architecture**](#architecture)
 &nbsp;&nbsp;•&nbsp;&nbsp;
 [**Quick Start**](#quick-start)
 &nbsp;&nbsp;•&nbsp;&nbsp;
 [**Main Results**](#main-results)
-&nbsp;&nbsp;•&nbsp;&nbsp;
-[**Reproducing Experiments**](#reproducing-experiments)
 &nbsp;&nbsp;•&nbsp;&nbsp;
 [**Dataset Schema**](data/SCHEMA.md)
 &nbsp;&nbsp;•&nbsp;&nbsp;
@@ -446,19 +455,48 @@ Notable modules:
 
 ---
 
+## Paper
+
+This repository is the official code release for:
+
+> **PatentMind: A Multi-Aspect Reasoning Graph for Patent Similarity Evaluation**
+> Yongmin Yoo, Qiongkai Xu, and Longbing Cao.
+> *Findings of the Association for Computational Linguistics: ACL 2026*, pages 14947–14964, San Diego, California, United States, July 2026.
+
+| Resource | Link / Identifier |
+|:--|:--|
+| **Venue** | Findings of the Association for Computational Linguistics: ACL 2026 |
+| **ACL Anthology** | [https://aclanthology.org/2026.findings-acl.735/](https://aclanthology.org/2026.findings-acl.735/) |
+| **Paper PDF** | [https://aclanthology.org/2026.findings-acl.735.pdf](https://aclanthology.org/2026.findings-acl.735.pdf) |
+| **DOI** | [`10.18653/v1/2026.findings-acl.735`](https://doi.org/10.18653/v1/2026.findings-acl.735) |
+| **arXiv Preprint** | [https://arxiv.org/abs/2505.19347](https://arxiv.org/abs/2505.19347) |
+| **ISBN** | `979-8-89176-395-1` |
+
+---
+
 ## Citation
 
-If you use this codebase or reference PatentMind in your work, please cite:
+If you use this codebase or reference PatentMind in your work, please cite the official ACL Anthology entry:
 
 ~~~bibtex
 @inproceedings{yoo-etal-2026-patentmind,
-  title     = {{PatentMind}: A Multi-Aspect Reasoning Graph for Patent Similarity Evaluation},
-  author    = {Yoo, Yongmin and Xu, Qiongkai and Cao, Longbing},
-  booktitle = {Findings of the Association for Computational Linguistics: ACL 2026},
-  month     = jul,
-  year      = {2026},
-  pages     = {14947--14964},
-  publisher = {Association for Computational Linguistics}
+    title = "{P}atent{M}ind: A Multi-Aspect Reasoning Graph for Patent Similarity Evaluation",
+    author = "Yoo, Yongmin  and
+      Xu, Qiongkai  and
+      Cao, Longbing",
+    editor = "Liakata, Maria  and
+      Moreira, Viviane P.  and
+      Zhang, Jiajun  and
+      Jurgens, David",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {ACL} 2026",
+    month = jul,
+    year = "2026",
+    address = "San Diego, California, United States",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.findings-acl.735/",
+    doi = "10.18653/v1/2026.findings-acl.735",
+    pages = "14947--14964",
+    ISBN = "979-8-89176-395-1"
 }
 ~~~
 
@@ -472,9 +510,11 @@ This repository is released under the [MIT License](LICENSE).
 
 **PatentMind · Multi-Aspect Reasoning Graph for Patent Similarity Evaluation**
 
-[ACL 2026 Findings](#citation)
+[ACL Anthology](https://aclanthology.org/2026.findings-acl.735/)
 &nbsp;•&nbsp;
-[Architecture](#architecture)
+[PDF](https://aclanthology.org/2026.findings-acl.735.pdf)
+&nbsp;•&nbsp;
+[arXiv](https://arxiv.org/abs/2505.19347)
 &nbsp;•&nbsp;
 [Dataset Schema](data/SCHEMA.md)
 &nbsp;•&nbsp;

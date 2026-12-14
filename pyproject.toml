@@ -46,6 +46,12 @@ all = [
     "pytest>=7.4.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/Yongmin-Yoo/PatentMind"
+Repository = "https://github.com/Yongmin-Yoo/PatentMind"
+Paper = "https://aclanthology.org/2026.findings-acl.735/"
+Preprint = "https://arxiv.org/abs/2505.19347"
+
 [project.scripts]
 patentmind = "patentmind.cli:main"
 
