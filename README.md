@@ -4,7 +4,6 @@
 
 [![ACL 2026 Findings](https://img.shields.io/badge/ACL%202026-Findings-4B55D6?style=for-the-badge)](https://aclanthology.org/2026.findings-acl.735/)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-E03E2D?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://aclanthology.org/2026.findings-acl.735.pdf)
-[![arXiv](https://img.shields.io/badge/arXiv-2505.19347-B31B1B?style=for-the-badge&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2505.19347)
 [![DOI](https://img.shields.io/badge/DOI-10.18653%2Fv1%2F2026.findings--acl.735-007EC6?style=for-the-badge)](https://doi.org/10.18653/v1/2026.findings-acl.735)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
 [![License](https://img.shields.io/badge/License-MIT-555555?style=for-the-badge)](LICENSE)
@@ -28,8 +27,6 @@
 [**ACL Anthology**](https://aclanthology.org/2026.findings-acl.735/)
 &nbsp;&nbsp;•&nbsp;&nbsp;
 [**PDF**](https://aclanthology.org/2026.findings-acl.735.pdf)
-&nbsp;&nbsp;•&nbsp;&nbsp;
-[**arXiv**](https://arxiv.org/abs/2505.19347)
 &nbsp;&nbsp;•&nbsp;&nbsp;
 [**Architecture**](#architecture)
 &nbsp;&nbsp;•&nbsp;&nbsp;
@@ -469,7 +466,6 @@ This repository is the official code release for:
 | **ACL Anthology** | [https://aclanthology.org/2026.findings-acl.735/](https://aclanthology.org/2026.findings-acl.735/) |
 | **Paper PDF** | [https://aclanthology.org/2026.findings-acl.735.pdf](https://aclanthology.org/2026.findings-acl.735.pdf) |
 | **DOI** | [`10.18653/v1/2026.findings-acl.735`](https://doi.org/10.18653/v1/2026.findings-acl.735) |
-| **arXiv Preprint** | [https://arxiv.org/abs/2505.19347](https://arxiv.org/abs/2505.19347) |
 | **ISBN** | `979-8-89176-395-1` |
 
 ---
@@ -513,8 +509,6 @@ This repository is released under the [MIT License](LICENSE).
 [ACL Anthology](https://aclanthology.org/2026.findings-acl.735/)
 &nbsp;•&nbsp;
 [PDF](https://aclanthology.org/2026.findings-acl.735.pdf)
-&nbsp;•&nbsp;
-[arXiv](https://arxiv.org/abs/2505.19347)
 &nbsp;•&nbsp;
 [Dataset Schema](data/SCHEMA.md)
 &nbsp;•&nbsp;
